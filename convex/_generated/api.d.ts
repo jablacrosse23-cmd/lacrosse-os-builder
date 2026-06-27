@@ -14,7 +14,9 @@ import type {
   FunctionReference,
 } from "convex/server";
 import type * as ResendMagicLink from "../ResendMagicLink.js";
+import type * as activity from "../activity.js";
 import type * as auth from "../auth.js";
+import type * as broadcast from "../broadcast.js";
 import type * as contacts from "../contacts.js";
 import type * as http from "../http.js";
 import type * as teams from "../teams.js";
@@ -30,7 +32,9 @@ import type * as users from "../users.js";
  */
 declare const fullApi: ApiFromModules<{
   ResendMagicLink: typeof ResendMagicLink;
+  activity: typeof activity;
   auth: typeof auth;
+  broadcast: typeof broadcast;
   contacts: typeof contacts;
   http: typeof http;
   teams: typeof teams;

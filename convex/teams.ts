@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { sourceConfigValidator } from "../src/core/sourceConfig";
+import { broadcastSettingsValidator } from "../src/core/broadcast/settings";
 
 async function requireUserId(ctx: QueryCtx | MutationCtx) {
   const userId = await getAuthUserId(ctx);
@@ -67,5 +68,17 @@ export const setActive = mutation({
       throw new ConvexError("Team not found.");
     }
     await ctx.db.patch(teamId, { active });
+  },
+});
+
+export const updateBroadcastSettings = mutation({
+  args: { teamId: v.id("teams"), settings: broadcastSettingsValidator },
+  handler: async (ctx, { teamId, settings }) => {
+    const userId = await requireUserId(ctx);
+    const team = await ctx.db.get(teamId);
+    if (!team || team.ownerId !== userId) {
+      throw new ConvexError("Team not found.");
+    }
+    await ctx.db.patch(teamId, { broadcast: settings });
   },
 });

@@ -19,18 +19,20 @@ without reworking them.
 
 ## Phase status
 
-- **Phase 1: done.** Sign in, create a team (Google Sheets or manual), manage
-  contacts. No syncing yet.
-- Phase 2: Google Sheets source + 15-minute poll.
-- Phase 3: diff engine + email dispatch (instant alerts and daily digest, ICS).
-- Phase 4: in-app "Send update" broadcast for manual teams, reusing the Phase 3
-  dispatch path, plus an authenticated webhook endpoint stub for a future iOS
-  Shortcut.
-- Phase 5: polish, SMS channel (off by default), deploy.
+- **Done:** sign in, create a team (Google Sheets or manual), manage contacts.
+- **Done:** manual broadcast tool — quick updates and tournament schedules,
+  per-team greeting/closing/templates, individual per-recipient emails, ICS
+  attachments, unsubscribe, and dashboard activity. See
+  `docs/phase-2-broadcast.md`.
+- **Pending:** Google Sheets source + 15-minute poll (the Loyola side), and the
+  automatic diff engine that reuses the same dispatch path.
+- **Pending:** SMS channel (off by default) and production deploy.
+- **Deferred:** an authenticated webhook endpoint + iOS Shortcut to fire a
+  manual broadcast from the TourneyMachine share sheet.
 
 The SportsEngine / TourneyMachine API connector is shelved (no API access). See
-`docs/phase-1-plan.md` and `docs/plan-revision.md` for the full plan and the
-revised roadmap.
+`docs/phase-1-plan.md`, `docs/plan-revision.md`, and `docs/phase-2-broadcast.md`
+for the full history.
 
 ## Prerequisites
 

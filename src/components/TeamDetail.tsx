@@ -61,11 +61,21 @@ export function TeamDetail({ teamId }: { teamId: string }) {
 
       {isManual ? (
         <Card className="p-6">
-          <h2 className="text-ink text-sm font-semibold">Manual updates</h2>
-          <p className="text-muted mt-2 text-sm">
-            This team has no external schedule. You send updates to its contacts from here. The
-            compose box arrives with email dispatch (Phase 3).
+          <h2 className="text-ink text-sm font-semibold">Updates</h2>
+          <p className="text-muted mt-1 text-sm">
+            Send an update to this team. Each person gets their own email.
           </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href={`/teams/${team._id}/send`} className={buttonStyles({ size: "sm" })}>
+              Send update
+            </Link>
+            <Link
+              href={`/teams/${team._id}/settings`}
+              className={buttonStyles({ variant: "secondary", size: "sm" })}
+            >
+              Message settings
+            </Link>
+          </div>
         </Card>
       ) : (
         <Card className="p-6">

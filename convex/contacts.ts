@@ -62,6 +62,8 @@ export const add = mutation({
       // off by default (Phase 5 channel).
       emailEnabled: email !== null,
       smsEnabled: false,
+      // Opaque token for one-click unsubscribe links.
+      unsubscribeToken: crypto.randomUUID(),
     });
   },
 });
