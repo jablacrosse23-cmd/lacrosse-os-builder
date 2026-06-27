@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Stripe / Linear / Notion language.
+ * White surfaces, single indigo accent, 1px borders, no gradients,
+ * no heavy shadows. Inter is wired in via next/font (--font-inter).
+ */
+@theme {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-ink: #0a0a0a;
+  --color-muted: #6b7280;
+
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-fg: #ffffff;
+  --color-accent-subtle: #eef2ff;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
