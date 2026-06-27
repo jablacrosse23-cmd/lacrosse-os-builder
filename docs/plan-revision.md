@@ -1,103 +1,104 @@
-# Plan revision — manual club side, SportsEngine shelved
+# Plan revision — manual broadcast is v1
 
-Revision made before Phase 2. This is the authoritative record for the source
-model and the roadmap from here on. `docs/phase-1-plan.md` is the historical
-Phase 1 plan, updated to match.
+Authoritative record for the source model and scope. `docs/phase-1-plan.md` is
+the historical Phase 1 plan; `docs/phase-2-broadcast.md` documents the shipped
+broadcast tool in detail.
 
-## Why
+## What v1 is
 
-There is no SportsEngine / TourneyMachine API access, and getting it is
-uncertain. The club side becomes a manual broadcast the coach triggers, rather
-than an API integration.
+v1 is a **manual broadcast tool**, and it is **complete and shipped**. The coach
+composes an update (quick message or a structured tournament schedule) and sends
+it as an individual email to each of a team's contacts. Both teams are manual:
+
+- **LALC** — manual. No SportsEngine / TourneyMachine API access, and getting it
+  is uncertain.
+- **Loyola** — manual. The Loyola schedule is a wall-calendar Google Sheet the
+  coach keeps as a personal reference, not a parseable data source. Loyola is a
+  manual broadcast team exactly like LALC.
+
+There is no automatic schedule sync in v1, by choice. The next step is the
+coach's: run the live send test, then load the real rosters.
 
 ## Source model
 
-The `sourceConfig` discriminated union now has two members:
+The `sourceConfig` discriminated union has two members:
 
-- **`google_sheets`** — unchanged. `{ kind, spreadsheetId, range, timezone }`.
-  Synced on a poll (Phase 2).
-- **`manual`** — new. `{ kind }` only. No external sync, no polling, no API
-  config. The team holds a name and its contact roster; the coach broadcasts
-  updates to it by hand.
+- **`manual`** — `{ kind }` only. No external sync, no polling, no API config.
+  The team holds a name, its contact roster, and its broadcast voice. This is
+  what both teams use in v1.
+- **`google_sheets`** — `{ kind, spreadsheetId, range, timezone }`. Present in
+  the code but **inert**: nothing syncs it (see the deferred section). Left in
+  place so the deferred sync could attach later without a schema change.
 
-The `sportsengine` member is removed. The team-creation source picker now offers
-"Google Sheets" and "Manual updates" (described as "updates I send myself from my
-phone"). The SportsEngine config form is deleted.
+The `sportsengine` member was removed. The source picker offers "Google Sheets"
+and "Manual updates"; the SportsEngine config form is deleted.
 
-This change is safe because the project has no production data yet. Removing a
-union member from a deployed Convex schema while documents use it would fail
-schema validation, so it must happen before launch.
+## Shipped v1 — manual broadcast tool
 
-## Roadmap
+Built and tested. Full detail in `docs/phase-2-broadcast.md`. Summary:
 
-| Phase | Scope                                                                                          | Status    |
-| ----- | ---------------------------------------------------------------------------------------------- | --------- |
-| 2     | `GoogleSheetsSource` + normalize + 15-minute poll                                              | unchanged |
-| 3     | diff engine + email dispatch via Resend (paid tier), instant vs daily digest, unsubscribe, ICS | unchanged |
-| 4     | **in-app "Send update" broadcast for manual teams** (replaces the old SportsEngine connector)  | new       |
-| 5     | polish, SMS channel (off by default), sync-health view, CSV import, deploy                     | unchanged |
+- Two compose modes: quick update (one-tap editable template chips) and
+  tournament schedule (structured form rendering the coach's multi-game layout),
+  with a live email preview.
+- Per-team voice stored in Convex: greeting, closing, signature, editable quick
+  templates.
+- Dispatch: **one individual email per recipient — never a shared To/Cc (hard
+  rule, asserted in tests)**; respects each contact's `emailEnabled`; `reply_to`
+  is the coach; optional `.ics` attachment when a tournament has dates and times;
+  one-click unsubscribe; a `changeLog` row plus one `sentAlerts` row per
+  recipient, surfaced in the dashboard's recent-activity panels.
+- Verification is logic-level (tsc, eslint, 30 tests incl. a mocked-Resend
+  dispatch suite, production build). The real proof — an email landing on a
+  phone, rendered cleanly, one copy per person — is the local live test the coach
+  runs with their own addresses and a Resend key. Not yet run.
 
-The old Phase 4 (SportsEngine GraphQL client, OAuth2, change webhook,
-fixture-tested normalizer) is dropped entirely. See "Shelved" below.
+## Future — deferred, may never build: Google Sheets automatic sync
 
-## New Phase 4 — manual broadcast
+A `GoogleSheetsSource` that reads the Loyola sheet on a 15-minute poll, plus a
+diff engine that turns sheet changes into the same broadcast dispatch path.
 
-On a manual team's page, a compose box: the coach types a short plain-text
-update and sends it to that team's contacts through the **exact same dispatch
-path** Phase 3 builds for sheet changes:
+**Status: deferred. May never be built.** Rationale:
 
-- same recipient resolution (the team's contacts),
-- same email template,
-- same `sentAlerts` logging,
-- same per-contact `emailEnabled` / `smsEnabled` preferences.
+- The Loyola sheet is a wall-calendar reference, not a clean data source, so
+  parsing it reliably is dubious.
+- The manual tool is more reliable precisely because there is nothing to
+  misread. Manual sends won't fire a wrong alert from a misparsed row.
+- The right signal to build automation is a real pain that shows up after using
+  the manual tool live for a while — not the instinct that automation feels
+  better. Resist it until live use proves a specific need.
 
-The send is recorded in the **change log** and **sent-alerts** tables, so manual
-broadcasts show up in the dashboard's recent-activity panels alongside automatic
-sheet-change alerts. Concretely, a broadcast writes a `changeLog` row (a
-broadcast-kind change carrying the message) and one `sentAlerts` row per
-recipient per channel, identical to the automatic path.
+If ever built, sheet changes would flow through the **existing** broadcast
+dispatch (recipient resolution, email template, `sentAlerts`, per-contact
+preferences) with no change to that layer. The `EventSource`, `NormalizedEvent`,
+`ScheduleSource`, and `ChangeRecord` contracts in `src/core/types.ts` exist for
+this path.
 
-Build this right after Phase 3 dispatch exists, since it reuses that pipeline.
+## Deferred — iOS Shortcut (not built)
 
-## Deferred — iOS Shortcut (note, do not build)
-
-Later, an iOS Shortcut could POST to a Convex HTTP webhook so the coach fires a
-manual update straight from the TourneyMachine share sheet without opening the
-app.
-
-To make that a phone-only addition later (no app-side code change when it
-happens), Phase 4 **stubs a single authenticated webhook endpoint** now:
-
-- a Convex HTTP action that accepts an authenticated `POST` of `{ teamId,
-message }`,
-- guarded by a secret token (a Convex env var), checked before doing anything,
-- which runs the same broadcast path as the in-app compose box.
-
-Off the critical path, behind the token. The Shortcut itself is **not** built.
+An iOS Shortcut that posts to a Convex HTTP webhook so the coach fires a manual
+update from the TourneyMachine share sheet without opening the app. **Not
+built.** When wanted, it is one authenticated Convex HTTP action (`POST { teamId,
+message }`, behind a secret token) that reuses the broadcast path, then the
+Shortcut on the phone — no other app-side change.
 
 ## Shelved — SportsEngine
 
 Kept only as a documented future option in case API access is ever obtained: a
 `SportsEngineSource` implementing the same `ScheduleSource` contract would slot
-into the identical diff-and-dispatch pipeline with no changes to the diff or
-dispatch layers.
+into the identical dispatch pipeline.
 
 ## Naming
 
-The club team is **LALC** (not "LALC 2028"). Use LALC wherever a sample team name
-appears.
+The club team is **LALC** (not "LALC 2028"). Sample team names are LALC and
+Loyola.
 
-## Changes applied in this revision
+## Build history
 
-- `src/core/sourceConfig.ts`: `manual` replaces `sportsengine` in the union;
-  `ManualConfig` type; `SOURCE_LABELS` updated.
-- `convex/schema.ts`: `teams.source` union is now `google_sheets | manual`.
-- `src/components/ManualTeamForm.tsx`: new (team name only).
-- `src/components/SportsEngineForm.tsx`: deleted.
-- `SourcePicker.tsx`, `NewTeamFlow.tsx`: offer / route to the manual option.
-- `TeamDetail.tsx`, `TeamsTable.tsx`: manual teams show no source config and no
-  schedule card.
-- `src/core/types.ts`: `EventSource` is `google_sheets`; SportsEngine noted as
-  shelved.
-- `convex/teams.test.ts`: added a manual-team creation test.
-- Sample team name is LALC throughout.
+- Source model: `manual` added, `sportsengine` removed, `google_sheets` kept;
+  `ManualTeamForm` replaces the deleted `SportsEngineForm`; picker + flow + team
+  views updated; `convex/schema.ts` `teams.source` is `google_sheets | manual`.
+- Manual broadcast tool: `src/core/broadcast/*` (settings, tournament, email,
+  ics), `convex/broadcast.ts` (dispatch action + internal helpers),
+  `convex/activity.ts` (dashboard feeds), `convex/http.ts` (unsubscribe route),
+  `teams.broadcast` + `contacts.unsubscribeToken` + `changeLog` + `sentAlerts`
+  schema, the compose / settings UI, and the test suites.

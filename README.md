@@ -1,13 +1,12 @@
 # Lacrosse Sync
 
-Schedule sync and alerts for lacrosse teams. Lacrosse Sync pulls game and
-practice schedules from external sources, detects changes, and sends updates and
-reminders to the team (players, parents, staff).
+A manual broadcast tool for lacrosse coaches. Lacrosse Sync lets a coach compose
+an update — a quick message or a structured tournament schedule — and send it as
+an individual email to each person on a team (players, parents, staff).
 
-Version 1 is single-tenant, configured for two teams: Loyola HS (synced from a
-Google Sheet) and LALC (a manual team the coach broadcasts updates to). The
-connector and dispatch layers are built so multi-tenant can be added later
-without reworking them.
+Version 1 is single-tenant with two manual teams, Loyola and LALC. The dispatch
+layer is built so multi-tenant can be added later without reworking it. There is
+no automatic schedule sync in v1, by choice (see `docs/plan-revision.md`).
 
 ## Stack
 
@@ -19,16 +18,17 @@ without reworking them.
 
 ## Phase status
 
-- **Done:** sign in, create a team (Google Sheets or manual), manage contacts.
-- **Done:** manual broadcast tool — quick updates and tournament schedules,
-  per-team greeting/closing/templates, individual per-recipient emails, ICS
-  attachments, unsubscribe, and dashboard activity. See
-  `docs/phase-2-broadcast.md`.
-- **Pending:** Google Sheets source + 15-minute poll (the Loyola side), and the
-  automatic diff engine that reuses the same dispatch path.
-- **Pending:** SMS channel (off by default) and production deploy.
-- **Deferred:** an authenticated webhook endpoint + iOS Shortcut to fire a
-  manual broadcast from the TourneyMachine share sheet.
+- **Shipped (v1):** sign in, manage teams and contacts, and the manual broadcast
+  tool — quick updates and tournament schedules, per-team greeting/closing/
+  templates, individual per-recipient emails, ICS attachments, unsubscribe, and
+  dashboard activity. See `docs/phase-2-broadcast.md`.
+- **Not yet run:** the live send test (a real email on a phone, one copy per
+  person). Logic is fully tested, but the on-device proof is the local test the
+  coach runs with their own addresses and a Resend key.
+- **Future, deferred, may never build:** automatic Google Sheets sync + a diff
+  engine. The manual tool is deliberately the product; see `docs/plan-revision.md`.
+- **Deferred (not built):** SMS channel, production deploy, and an authenticated
+  webhook + iOS Shortcut to fire a broadcast from the TourneyMachine share sheet.
 
 The SportsEngine / TourneyMachine API connector is shelved (no API access). See
 `docs/phase-1-plan.md`, `docs/plan-revision.md`, and `docs/phase-2-broadcast.md`
