@@ -10,8 +10,8 @@ export default function NewTeamPage() {
         <Link href="/dashboard" className="text-muted hover:text-ink text-sm transition-colors">
           Back to dashboard
         </Link>
-        <h1 className="text-ink mt-3 text-xl font-semibold">Connect a team</h1>
-        <p className="text-muted mt-1 text-sm">Choose where the schedule for this team lives.</p>
+        <h1 className="text-ink mt-3 text-xl font-semibold">New team</h1>
+        <p className="text-muted mt-1 text-sm">Add a team you send updates to.</p>
         <div className="mt-6">
           <NewTeamFlow />
         </div>
