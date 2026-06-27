@@ -3,11 +3,16 @@
 Product name: **Lacrosse Sync** (package `lacrosse-sync`), used consistently
 across the package name, email templates, and UI.
 
-Phase 1 goal: a coach signs in (magic link or Google), creates a team connected
-to a source (config saved, no syncing yet), and manages a contact roster with
-emails. This phase builds the scaffold, auth, schema, dashboard shell,
-team-creation flow, and contact management, and fixes the architectural
-contracts (`NormalizedEvent`, `ScheduleSource`) that Phases 2 to 4 fill in.
+> **Revised after Phase 1.** The SportsEngine / TourneyMachine API connector is
+> removed; the club side (LALC) is now a manual team the coach broadcasts to. See
+> **`docs/plan-revision.md`** for the authoritative source model and roadmap.
+> Notes below have been updated to match.
+
+Phase 1 goal: a coach signs in (magic link or Google), creates a team (synced
+via Google Sheets, or manual), and manages a contact roster with emails. This
+phase builds the scaffold, auth, schema, dashboard shell, team-creation flow,
+and contact management, and fixes the architectural contracts (`NormalizedEvent`,
+`ScheduleSource`) that later phases fill in.
 
 ## Locked decisions
 
@@ -44,10 +49,11 @@ Dev: `typescript@5.9.3`, `@types/node@26.0.1`, `@types/react@19.2.17`,
 `@vitest/coverage-v8@4.1.9`, `convex-test@0.0.54`, `@edge-runtime/vm@5.0.0`.
 
 Deferred (pinned, added in their phase): `google-auth-library@10.9.0` (P2),
-`ics@3.12.0` (P3), `graphql-request@7.4.0` + `graphql@16.14.2` (P4),
-`twilio@5.10.2` (P5). React Email (`@react-email/components`, `react-email`)
-moves to Phase 3 with the alert templates; Phase 1's single transactional email
-is plain HTML for runtime safety.
+`ics@3.12.0` (P3), `twilio@5.10.2` (P5). React Email
+(`@react-email/components`, `react-email`) moves to Phase 3 with the alert
+templates; Phase 1's single transactional email is plain HTML for runtime
+safety. `graphql-request` / `graphql` are no longer planned (SportsEngine
+connector shelved).
 
 ## File structure (as built)
 
@@ -82,7 +88,7 @@ src/
     ui/              Button, Input, Select, Field, Card, Badge, Table, EmptyState
     Brand.tsx        Mark + Wordmark
     SignInForm.tsx, TopBar.tsx, TeamsTable.tsx
-    SourcePicker.tsx, GoogleSheetsForm.tsx, SportsEngineForm.tsx, NewTeamFlow.tsx
+    SourcePicker.tsx, GoogleSheetsForm.tsx, ManualTeamForm.tsx, NewTeamFlow.tsx
     TeamDetail.tsx, ContactsManager.tsx
   core/
     types.ts         NormalizedEvent, ScheduleSource, ChangeRecord, ChangeKind
@@ -95,8 +101,9 @@ docs/
 ```
 
 Later-phase files (not created in Phase 1): `convex/sync.ts`, `dispatch.ts`,
-`notifications.ts`, `crons.ts`, `digest.ts`; `src/sources/googleSheets`,
-`src/sources/sportsEngine`; `src/core/normalize`, `diff`, `templates`.
+`notifications.ts`, `crons.ts`, `digest.ts`, `broadcast.ts`;
+`src/sources/googleSheets`; `src/core/normalize`, `diff`, `templates`. (The
+shelved SportsEngine source would add `src/sources/sportsEngine`.)
 
 ## Phase 1 schema (users, teams, contacts)
 
@@ -120,7 +127,7 @@ the `.convex.site` domain.
 
 - `/` sign-in (magic link + Google, check-your-email state)
 - `/dashboard` teams table with status/placeholder columns + empty recent panels
-- `/teams/new` source picker then Google Sheets / SportsEngine config form
+- `/teams/new` source picker then Google Sheets config form / manual team name
 - `/teams/[id]` source + saved config, contacts summary, schedule placeholder
 - `/teams/[id]/contacts` roster CRUD (add / inline edit / remove)
 

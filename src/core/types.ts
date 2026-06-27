@@ -1,21 +1,24 @@
 /**
  * Core domain contracts shared by every data source, the diff engine, and the
- * dispatcher. These are intentionally side-effect-free type declarations: both
- * `GoogleSheetsSource` (Phase 2) and `SportsEngineSource` (Phase 4) normalize
- * into the single `NormalizedEvent` shape, so change detection and dispatch
- * never need to know which source an event came from.
+ * dispatcher. These are intentionally side-effect-free type declarations:
+ * `GoogleSheetsSource` (Phase 2) normalizes into the single `NormalizedEvent`
+ * shape, so change detection and dispatch never need to know which source an
+ * event came from.
  *
  * The implementations land in later phases; the contracts live here from
- * Phase 1 so the architecture is fixed before any source is built.
+ * Phase 1 so the architecture is fixed before any source is built. A future
+ * SportsEngine source (shelved, see docs/plan-revision.md) would implement
+ * `ScheduleSource` and add its own `EventSource` literal, slotting into the
+ * same diff-and-dispatch pipeline without other changes.
  */
 
-export type EventSource = "google_sheets" | "sportsengine";
+export type EventSource = "google_sheets";
 
 export type EventType = "game" | "practice" | "tournament" | "other";
 
 export type EventStatus = "scheduled" | "cancelled" | "postponed" | "tbd";
 
-/** The one shape both sources map into. */
+/** The one shape every schedule source maps into. */
 export interface NormalizedEvent {
   /** Stable id from the source system. */
   sourceId: string;
@@ -37,12 +40,12 @@ export interface NormalizedEvent {
   rawHash: string;
 }
 
-/** The interface both sources implement. */
+/** The interface every schedule source implements. */
 export interface ScheduleSource {
   id: string;
   fetchEvents(teamId: string): Promise<NormalizedEvent[]>;
   supportsWebhooks(): boolean;
-  /** Optional, implemented by sources that push changes (SportsEngine). */
+  /** Optional, implemented by sources that push changes via webhook. */
   registerWebhook?(teamId: string): Promise<void>;
   handleWebhook?(payload: unknown): Promise<{ teamId: string } | null>;
 }

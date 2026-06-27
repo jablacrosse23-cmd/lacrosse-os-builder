@@ -4,9 +4,10 @@ Schedule sync and alerts for lacrosse teams. Lacrosse Sync pulls game and
 practice schedules from external sources, detects changes, and sends updates and
 reminders to the team (players, parents, staff).
 
-Version 1 is single-tenant, configured for two teams (Loyola HS via Google
-Sheets, LALC 2028 via SportsEngine). The connector and dispatch layers are built
-so multi-tenant can be added later without reworking them.
+Version 1 is single-tenant, configured for two teams: Loyola HS (synced from a
+Google Sheet) and LALC (a manual team the coach broadcasts updates to). The
+connector and dispatch layers are built so multi-tenant can be added later
+without reworking them.
 
 ## Stack
 
@@ -18,14 +19,18 @@ so multi-tenant can be added later without reworking them.
 
 ## Phase status
 
-- **Phase 1 (this commit): done.** Sign in, create a team, manage contacts. No
-  syncing yet.
+- **Phase 1: done.** Sign in, create a team (Google Sheets or manual), manage
+  contacts. No syncing yet.
 - Phase 2: Google Sheets source + 15-minute poll.
 - Phase 3: diff engine + email dispatch (instant alerts and daily digest, ICS).
-- Phase 4: SportsEngine source + webhook.
+- Phase 4: in-app "Send update" broadcast for manual teams, reusing the Phase 3
+  dispatch path, plus an authenticated webhook endpoint stub for a future iOS
+  Shortcut.
 - Phase 5: polish, SMS channel (off by default), deploy.
 
-See `docs/phase-1-plan.md` for the full plan.
+The SportsEngine / TourneyMachine API connector is shelved (no API access). See
+`docs/phase-1-plan.md` and `docs/plan-revision.md` for the full plan and the
+revised roadmap.
 
 ## Prerequisites
 

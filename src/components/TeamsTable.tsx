@@ -54,7 +54,7 @@ export function TeamsTable() {
               </Link>
             </TD>
             <TD className="text-muted">{SOURCE_LABELS[team.source]}</TD>
-            <TD className="text-muted">Not synced</TD>
+            <TD className="text-muted">{team.source === "manual" ? "Manual" : "Not synced"}</TD>
             <TD className="text-muted">0</TD>
             <TD className="text-muted">0</TD>
             <TD>

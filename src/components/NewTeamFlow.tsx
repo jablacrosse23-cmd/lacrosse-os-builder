@@ -7,7 +7,7 @@ import { ConvexError } from "convex/values";
 import { api } from "../../convex/_generated/api";
 import { SourcePicker } from "./SourcePicker";
 import { GoogleSheetsForm } from "./GoogleSheetsForm";
-import { SportsEngineForm } from "./SportsEngineForm";
+import { ManualTeamForm } from "./ManualTeamForm";
 import type { SourceConfig, SourceKind } from "@/core/sourceConfig";
 
 function messageFromError(err: unknown): string {
@@ -55,7 +55,7 @@ export function NewTeamFlow() {
       {kind === "google_sheets" ? (
         <GoogleSheetsForm submitting={submitting} onSubmit={submit} />
       ) : (
-        <SportsEngineForm submitting={submitting} onSubmit={submit} />
+        <ManualTeamForm submitting={submitting} onSubmit={submit} />
       )}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>

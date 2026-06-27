@@ -15,10 +15,7 @@ function configRows(config: SourceConfig): Array<[string, string]> {
       ["Time zone", config.timezone],
     ];
   }
-  return [
-    ["Organization ID", config.organizationId],
-    ["Team ID", config.teamId],
-  ];
+  return [];
 }
 
 export function TeamDetail({ teamId }: { teamId: string }) {
@@ -45,6 +42,7 @@ export function TeamDetail({ teamId }: { teamId: string }) {
   }
 
   const contactCount = contacts?.length ?? 0;
+  const isManual = team.source === "manual";
 
   return (
     <div className="space-y-6">
@@ -61,17 +59,27 @@ export function TeamDetail({ teamId }: { teamId: string }) {
         </Link>
       </div>
 
-      <Card className="p-6">
-        <h2 className="text-ink text-sm font-semibold">Connected source</h2>
-        <dl className="mt-4 space-y-3">
-          {configRows(team.sourceConfig).map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
-              <dt className="text-muted w-40 shrink-0 text-sm">{label}</dt>
-              <dd className="text-ink text-sm break-all">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Card>
+      {isManual ? (
+        <Card className="p-6">
+          <h2 className="text-ink text-sm font-semibold">Manual updates</h2>
+          <p className="text-muted mt-2 text-sm">
+            This team has no external schedule. You send updates to its contacts from here. The
+            compose box arrives with email dispatch (Phase 3).
+          </p>
+        </Card>
+      ) : (
+        <Card className="p-6">
+          <h2 className="text-ink text-sm font-semibold">Connected source</h2>
+          <dl className="mt-4 space-y-3">
+            {configRows(team.sourceConfig).map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-4">
+                <dt className="text-muted w-40 shrink-0 text-sm">{label}</dt>
+                <dd className="text-ink text-sm break-all">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      )}
 
       <Card className="flex items-center justify-between p-6">
         <div>
@@ -90,12 +98,14 @@ export function TeamDetail({ teamId }: { teamId: string }) {
         </Link>
       </Card>
 
-      <Card className="p-6">
-        <h2 className="text-ink text-sm font-semibold">Schedule</h2>
-        <p className="text-muted mt-2 text-sm">
-          No schedule yet. Automatic syncing from the connected source begins in Phase 2.
-        </p>
-      </Card>
+      {isManual ? null : (
+        <Card className="p-6">
+          <h2 className="text-ink text-sm font-semibold">Schedule</h2>
+          <p className="text-muted mt-2 text-sm">
+            No schedule yet. Automatic syncing from the connected source begins in Phase 2.
+          </p>
+        </Card>
+      )}
     </div>
   );
 }

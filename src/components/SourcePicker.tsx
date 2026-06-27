@@ -40,10 +40,10 @@ export function SourcePicker({ onSelect }: { onSelect: (kind: SourceKind) => voi
         onSelect={() => onSelect("google_sheets")}
       />
       <SourceCard
-        title="SportsEngine"
-        description="Pull from TourneyMachine via the SportsEngine API."
-        availability="Needs org API access"
-        onSelect={() => onSelect("sportsengine")}
+        title="Manual updates"
+        description="Updates I send myself from my phone."
+        availability="No external sync"
+        onSelect={() => onSelect("manual")}
       />
     </div>
   );

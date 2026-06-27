@@ -76,6 +76,23 @@ describe("teams", () => {
     ).rejects.toThrow();
   });
 
+  test("create writes a manual team with no source config", async () => {
+    const t = convexTest(schema, modules);
+    const coachId = await createUser(t, "coach@example.com");
+    const coach = asUser(t, coachId);
+
+    await coach.mutation(api.teams.create, {
+      name: "LALC",
+      sourceConfig: { kind: "manual" },
+    });
+
+    const teams = await coach.query(api.teams.list, {});
+    expect(teams).toHaveLength(1);
+    expect(teams[0].name).toBe("LALC");
+    expect(teams[0].source).toBe("manual");
+    expect(teams[0].sourceConfig).toEqual({ kind: "manual" });
+  });
+
   test("setActive toggles the team for its owner", async () => {
     const t = convexTest(schema, modules);
     const coachId = await createUser(t, "coach@example.com");

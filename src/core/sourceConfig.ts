@@ -17,19 +17,20 @@ export const sourceConfigValidator = v.union(
     timezone: v.string(),
   }),
   v.object({
-    kind: v.literal("sportsengine"),
-    organizationId: v.string(),
-    teamId: v.string(),
+    // No external sync. The team holds only a name and its roster; updates are
+    // broadcast manually from the team page. (The SportsEngine connector was
+    // shelved; see docs/plan-revision.md.)
+    kind: v.literal("manual"),
   }),
 );
 
 export type SourceConfig = Infer<typeof sourceConfigValidator>;
 export type GoogleSheetsConfig = Extract<SourceConfig, { kind: "google_sheets" }>;
-export type SportsEngineConfig = Extract<SourceConfig, { kind: "sportsengine" }>;
+export type ManualConfig = Extract<SourceConfig, { kind: "manual" }>;
 
 export type SourceKind = SourceConfig["kind"];
 
 export const SOURCE_LABELS: Record<SourceKind, string> = {
   google_sheets: "Google Sheets",
-  sportsengine: "SportsEngine",
+  manual: "Manual updates",
 };

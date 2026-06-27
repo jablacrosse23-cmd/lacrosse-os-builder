@@ -16,7 +16,7 @@ export default defineSchema({
 
   teams: defineTable({
     name: v.string(),
-    source: v.union(v.literal("google_sheets"), v.literal("sportsengine")),
+    source: v.union(v.literal("google_sheets"), v.literal("manual")),
     // Typed per-source config (discriminated union), not `any`.
     sourceConfig: sourceConfigValidator,
     ownerId: v.id("users"),
